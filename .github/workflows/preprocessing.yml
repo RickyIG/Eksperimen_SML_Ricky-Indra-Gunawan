@@ -1,0 +1,45 @@
+name: Preprocessing Pipeline
+
+on:
+  push:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+jobs:
+  preprocess:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run preprocessing pipeline
+        working-directory: preprocessing
+        run: |
+          python automate_RickyIndraGunawan.py \
+            --input ../diabetes_raw/diabetes.csv \
+            --output diabetes_preprocessing
+
+      - name: Validate output files
+        run: |
+          test -f preprocessing/diabetes_preprocessing/diabetes_processed.csv
+          test -f preprocessing/diabetes_preprocessing/diabetes_train.csv
+          test -f preprocessing/diabetes_preprocessing/diabetes_test.csv
+
+      - name: Upload preprocessing artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: diabetes-preprocessing
+          path: preprocessing/diabetes_preprocessing/
